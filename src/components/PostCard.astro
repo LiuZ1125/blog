@@ -1,0 +1,36 @@
+---
+interface Props {
+  post: {
+    id: string;
+    data: {
+      title: string;
+      description?: string;
+      date: Date;
+      tags?: string[];
+    };
+  };
+  delay?: number;
+}
+
+const { post, delay = 0 } = Astro.props;
+const { title, description, date, tags = [] } = post.data;
+
+const fmt = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+---
+
+<li data-reveal style={`--d:${delay}ms`}>
+  <a class="post-card" href={`/blog/${post.id}/`}>
+    <time datetime={date.toISOString()}>{fmt(date)}</time>
+    <h3>
+      {title}
+      <span class="arrow" aria-hidden="true">→</span>
+    </h3>
+    {description && <p>{description}</p>}
+    {tags.length > 0 && (
+      <div class="tags">
+        {tags.map((tag) => <span class="tag">{tag}</span>)}
+      </div>
+    )}
+  </a>
+</li>

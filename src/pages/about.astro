@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="关于" description="关于我">
+  <div class="about">
+    <h1 class="page-title">关于</h1>
+    <p class="page-sub">几句话认识一下。</p>
+
+    <p data-reveal>
+      写两句自我介绍。比如你在哪读书、在做什么、平时喜欢折腾什么。
+      一段话就够，不用写成简历。
+    </p>
+
+    <div class="card todo" data-reveal>
+      <strong>待你填的地方</strong>（改完删掉这个框）：
+      <ul style="margin: 0.5rem 0 0; padding-left: 1.2rem">
+        <li>名字 / 昵称（顺便把首页和页头的「我的小站」也换掉）</li>
+        <li>一句自我介绍</li>
+        <li>邮箱或社交账号</li>
+      </ul>
+    </div>
+
+    <dl data-reveal>
+      <dt>现在</dt>
+      <dd>学生 / 在做什么</dd>
+      <dt>兴趣</dt>
+      <dd>写代码、看闲书、别的</dd>
+      <dt>邮箱</dt>
+      <dd><a href="mailto:you@example.com">you@example.com</a></dd>
+      <dt>GitHub</dt>
+      <dd><a href="https://github.com/" target="_blank" rel="noreferrer">github.com/你的用户名</a></dd>
+    </dl>
+
+    <div class="card" data-reveal>
+      <h2 style="font-size: 1.05rem; margin: 0 0 0.5rem">这个站是怎么做的</h2>
+      <p style="color: var(--muted); font-size: 0.95rem; margin: 0">
+        Astro 静态站点：文章是 <code>src/content/blog/*.md</code> 里的 Markdown 文件，
+        构建时生成纯 HTML，托管在免费平台上。
+        页面里的动效全是 CSS 加一点点原生 JS，没有前端框架，也没有运行时依赖。
+      </p>
+    </div>
+  </div>
+</Base>

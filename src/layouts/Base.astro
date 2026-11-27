@@ -1,0 +1,151 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = '个人角落，随便写写。' } = Astro.props;
+
+const SITE_NAME = '我的小站';
+const nav = [
+  { href: '/', label: '首页' },
+  { href: '/blog', label: '博客' },
+  { href: '/about', label: '关于' },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      href="/fonts/fusion-pixel-zh_hans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <title>{title ? `${title} · ${SITE_NAME}` : SITE_NAME}</title>
+
+    {/* 首屏前定好主题，避免深色模式闪白 */}
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const theme =
+          stored ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.add('js');
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/"><span class="brand-dot"></span>{SITE_NAME}</a>
+        <div class="header-right">
+          <nav>
+            {nav.map((item) => (
+              <a href={item.href} data-active={isActive(item.href) ? 'true' : 'false'}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深色模式">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <span>© {new Date().getFullYear()} {SITE_NAME}</span>
+      <span>用 Astro 搭的 · 文章都是 Markdown</span>
+    </footer>
+
+    <script>
+      // ---- 深色 / 浅色切换，记住选择 ----
+      const toggle = document.querySelector('[data-theme-toggle]');
+      toggle?.addEventListener('click', () => {
+        const next =
+          document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('theme', next);
+      });
+
+      // ---- 滚动进入视口时淡入 ----
+      const revealTargets = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
+        );
+        revealTargets.forEach((el) => io.observe(el));
+      } else {
+        revealTargets.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // ---- 首页打字机 ----
+      const typer = document.getElementById('typer');
+      if (typer) {
+        const phrases: string[] = JSON.parse(typer.dataset.phrases || '[]');
+        const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (phrases.length > 0) {
+          if (reduceMotion) {
+            typer.textContent = phrases[0];
+          } else {
+            let phraseIndex = 0;
+            let charIndex = 0;
+            let deleting = false;
+
+            const tick = () => {
+              const current = phrases[phraseIndex];
+              charIndex += deleting ? -1 : 1;
+              typer.textContent = current.slice(0, charIndex);
+
+              let delay = deleting ? 45 : 95;
+              if (!deleting && charIndex === current.length) {
+                deleting = true;
+                delay = 1800;
+              } else if (deleting && charIndex === 0) {
+                deleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                delay = 350;
+              }
+              window.setTimeout(tick, delay);
+            };
+            window.setTimeout(tick, 700);
+          }
+        }
+      }
+    </script>
+  </body>
+</html>

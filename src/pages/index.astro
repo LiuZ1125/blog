@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 5);
+---
+
+<Base>
+  <section class="hero">
+    <p class="eyebrow">个人角落 · A quiet corner</p>
+    <h1>你好，我是<span class="grad">「你的名字」</span>。</h1>
+    <p class="hero-sub">
+      这里放我的笔记、想法和一些折腾过的东西。<br />
+      没有算法推荐，也没有评论区，慢慢写，慢慢看。
+    </p>
+    <p class="typer-line">
+      最近在折腾&nbsp;<span
+        id="typer"
+        data-phrases='["Astro 和静态网站", "一些没用但有趣的小脚本", "把零散笔记整理成文章", "这个站的配色和动效"]'
+      ></span>
+    </p>
+    <div class="hero-actions">
+      <a class="btn" href="/blog">读文章 →</a>
+      <a class="btn ghost" href="/about">关于我</a>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2 class="section-title">
+      <span>最近写的东西</span>
+      <a href="/blog">全部 →</a>
+    </h2>
+
+    {
+      posts.length === 0 ? (
+        <p class="empty">还没有文章，去 src/content/blog 里新建一篇吧。</p>
+      ) : (
+        <ul class="post-list">
+          {posts.map((post, i) => <PostCard post={post} delay={i * 80} />)}
+        </ul>
+      )
+    }
+  </section>
+
+  <section data-reveal>
+    <h2 class="section-title"><span>关于这个站</span></h2>
+    <div class="card">
+      <p style="margin: 0; color: var(--muted); font-size: 0.95rem">
+        文章都写在 Markdown 文件里，构建时生成纯 HTML。
+        没有数据库，没有后台，改文章就是改文件。
+        想了解背后怎么跑的，看<a href="/about">关于</a>。
+      </p>
+    </div>
+  </section>
+</Base>

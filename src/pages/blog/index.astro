@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<Base title="博客" description="所有文章">
+  <h1 class="page-title">博客</h1>
+  <p class="page-sub">一共 {posts.length} 篇，按时间倒序。</p>
+
+  {
+    posts.length === 0 ? (
+      <p class="empty">还没有文章。</p>
+    ) : (
+      <ul class="post-list">
+        {posts.map((post, i) => <PostCard post={post} delay={i * 70} />)}
+      </ul>
+    )
+  }
+</Base>
