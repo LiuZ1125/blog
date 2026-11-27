@@ -720,6 +720,22 @@ section + section {
   font-size: inherit;
 }
 
+/* Shiki 双主题：token 颜色跟随全站深浅色（defaultColor:false，无内联颜色） */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .astro-code,
+  :root:not([data-theme='light']) .astro-code span {
+    color: var(--shiki-dark);
+  }
+}
+
 .prose table {
   width: 100%;
   border-collapse: collapse;

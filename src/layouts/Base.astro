@@ -6,11 +6,14 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  ogType?: 'website' | 'article';
 }
 
-const { title, description = '个人角落，随便写写。' } = Astro.props;
+const { title, description = '个人角落，随便写写。', ogType = 'website' } = Astro.props;
 
 const SITE_NAME = '西瓜头的小站';
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
 const nav = [
   { href: '/', label: '首页' },
   { href: '/blog', label: '博客' },
@@ -36,6 +39,19 @@ const isActive = (href: string) =>
       crossorigin
     />
     <title>{title ? `${title} · ${SITE_NAME}` : SITE_NAME}</title>
+
+    <!-- SEO：规范地址 + RSS 发现 -->
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
+
+    <!-- 分享卡片：微信 / Twitter / Telegram 粘贴链接时显示 -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title ?? SITE_NAME} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
 
     {/* 首屏前定好主题，避免深色模式闪白 */}
     <script is:inline>
@@ -82,7 +98,7 @@ const isActive = (href: string) =>
 
     <footer class="site-footer">
       <span>© {new Date().getFullYear()} {SITE_NAME}</span>
-      <span>用 Astro 搭的 · 文章都是 Markdown</span>
+      <span>用 Astro 搭的 · <a href="/rss.xml">RSS 订阅</a></span>
     </footer>
 
     <script>
