@@ -34,6 +34,8 @@
   --radius: 16px;
   --font-pixel: 'FusionPixel', 'Zpix', 'Ark Pixel', system-ui, -apple-system,
     'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-body: 'Noto Sans SC Variable', system-ui, -apple-system, 'Segoe UI',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   color-scheme: light;
 }
 
@@ -90,7 +92,7 @@ html {
 body {
   margin: 0;
   padding: 0 1.25rem;
-  font-family: var(--font-pixel);
+  font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.85;
   color: var(--fg);
@@ -206,6 +208,28 @@ a:hover {
   -webkit-backdrop-filter: blur(22px) saturate(1.6);
   border: 1px solid var(--glass-border);
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow);
+}
+
+/* ============================================================
+   像素字体只留给"点缀"：标题、导航、日期、按钮、标签
+   正文用思源黑体，长时间阅读不累
+   ============================================================ */
+
+.brand,
+.site-header nav,
+.eyebrow,
+.hero h1,
+.typer-line,
+.section-title,
+.page-title,
+.post-card h3,
+.post-card time,
+.article-hero h1,
+.prose h2,
+.prose h3,
+.btn,
+.tag {
+  font-family: var(--font-pixel);
 }
 
 /* ============================================================
