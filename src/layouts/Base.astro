@@ -102,13 +102,56 @@ const isActive = (href: string) =>
     </footer>
 
     <script>
-      // ---- 深色 / 浅色切换，记住选择 ----
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finePointer = matchMedia('(pointer: fine)').matches;
+
+      // ---- 深色 / 浅色切换：从按钮圆形扩散 + 记住选择 ----
       const toggle = document.querySelector('[data-theme-toggle]');
-      toggle?.addEventListener('click', () => {
-        const next =
-          document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        localStorage.setItem('theme', next);
+      toggle?.addEventListener('click', (event) => {
+        const applyTheme = () => {
+          const next =
+            document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          localStorage.setItem('theme', next);
+        };
+
+        if (reduceMotion || !document.startViewTransition) {
+          applyTheme();
+          return;
+        }
+
+        try {
+          const transition = document.startViewTransition({
+            update: applyTheme,
+            types: ['theme'],
+          });
+          const mouse = event as MouseEvent;
+          const x = mouse.clientX || window.innerWidth - 40;
+          const y = mouse.clientY || 40;
+          const radius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+          );
+          transition.ready
+            .then(() => {
+              document.documentElement.animate(
+                {
+                  clipPath: [
+                    `circle(0px at ${x}px ${y}px)`,
+                    `circle(${radius}px at ${x}px ${y}px)`,
+                  ],
+                },
+                {
+                  duration: 550,
+                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  pseudoElement: '::view-transition-new(root)',
+                }
+              );
+            })
+            .catch(() => {});
+        } catch {
+          applyTheme();
+        }
       });
 
       // ---- 滚动进入视口时淡入 ----
@@ -134,7 +177,6 @@ const isActive = (href: string) =>
       const typer = document.getElementById('typer');
       if (typer) {
         const phrases: string[] = JSON.parse(typer.dataset.phrases || '[]');
-        const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         if (phrases.length > 0) {
           if (reduceMotion) {
@@ -163,6 +205,70 @@ const isActive = (href: string) =>
             window.setTimeout(tick, 700);
           }
         }
+      }
+
+      // ---- 卡片 3D 倾斜 + 高光跟随 + 光晕视差（仅鼠标设备） ----
+      if (finePointer && !reduceMotion) {
+        document.querySelectorAll<HTMLElement>('.post-card').forEach((card) => {
+          card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            card.style.setProperty('--ry', `${(px - 0.5) * 5}deg`);
+            card.style.setProperty('--rx', `${(0.5 - py) * 5}deg`);
+            card.style.setProperty('--mx', `${px * 100}%`);
+            card.style.setProperty('--my', `${py * 100}%`);
+          });
+          card.addEventListener('pointerleave', () => {
+            card.style.setProperty('--rx', '0deg');
+            card.style.setProperty('--ry', '0deg');
+          });
+        });
+
+        const aurora = document.querySelector<HTMLElement>('.aurora');
+        let parallaxQueued = false;
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            if (!aurora || parallaxQueued) return;
+            parallaxQueued = true;
+            requestAnimationFrame(() => {
+              aurora.style.setProperty('--px', String((e.clientX / innerWidth - 0.5) * 2));
+              aurora.style.setProperty('--py', String((e.clientY / innerHeight - 0.5) * 2));
+              parallaxQueued = false;
+            });
+          },
+          { passive: true }
+        );
+      }
+
+      // ---- 点击像素彩蛋：不拦截任何原有交互 ----
+      if (!reduceMotion) {
+        const colors = ['#d97757', '#b8562f', '#e8a183'];
+        document.addEventListener('click', (e) => {
+          const target = e.target as HTMLElement;
+          if (target.closest('a, button, input, textarea, select, pre, code')) return;
+          for (let i = 0; i < 3; i++) {
+            const bit = document.createElement('span');
+            bit.className = 'pixel-bit';
+            bit.style.background = colors[i % colors.length];
+            bit.style.left = `${e.clientX}px`;
+            bit.style.top = `${e.clientY}px`;
+            document.body.appendChild(bit);
+            const dx = (Math.random() - 0.5) * 90;
+            const dy = -(20 + Math.random() * 50);
+            bit.animate(
+              [
+                { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+                {
+                  transform: `translate(${dx}px, ${dy + 60}px) rotate(180deg)`,
+                  opacity: 0,
+                },
+              ],
+              { duration: 650 + Math.random() * 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+            ).onfinish = () => bit.remove();
+          }
+        });
       }
     </script>
   </body>

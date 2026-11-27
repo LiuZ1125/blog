@@ -151,6 +151,9 @@ a:hover {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  /* 鼠标视差：JS 写 --px / --py（-1 到 1），只动这一个容器，开销很小 */
+  transform: translate3d(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 14px), 0);
+  transition: transform 0.5s ease-out;
 }
 
 .aurora span {
@@ -515,8 +518,10 @@ section + section {
   position: relative;
   padding: 1.2rem 1.35rem;
   border-radius: var(--radius);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translateY(var(--lift, 0px));
+  transition: transform 0.2s ease-out, box-shadow 0.25s ease,
+    border-color 0.25s ease, background 0.25s ease;
   overflow: hidden;
 }
 
@@ -531,12 +536,30 @@ section + section {
 }
 
 .post-card:hover {
-  transform: translateY(-3px);
+  --lift: -3px;
   border-color: color-mix(in srgb, var(--accent) 55%, var(--glass-border));
   background: color-mix(in srgb, var(--card) 80%, var(--accent-soft));
   text-decoration: none;
 }
 .post-card:hover::before { opacity: 1; }
+
+/* 跟随鼠标的高光（JS 写 --mx / --my） */
+.post-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 50%),
+    var(--sheen, rgba(255, 255, 255, 0.35)),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.post-card:hover::after { opacity: 1; }
+:root[data-theme='dark'] .post-card { --sheen: rgba(255, 255, 255, 0.09); }
 
 .post-card time {
   font-size: 0.8rem;
@@ -823,6 +846,26 @@ section + section {
   color: var(--muted);
   position: relative;
   z-index: 1;
+}
+
+/* ============================================================
+   主题切换圆形扩散 & 点击像素彩蛋
+   ============================================================ */
+
+/* 只影响主题切换这一次过渡，页面跳转的淡入淡出不受影响 */
+html:active-view-transition-type(theme)::view-transition-old(root),
+html:active-view-transition-type(theme)::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.pixel-bit {
+  position: fixed;
+  z-index: 30;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  border-radius: 1px;
 }
 
 /* ============================================================
