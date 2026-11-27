@@ -34,8 +34,10 @@
   --radius: 16px;
   --font-pixel: 'FusionPixel', 'Zpix', 'Ark Pixel', system-ui, -apple-system,
     'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-body: 'Noto Sans SC Variable', system-ui, -apple-system, 'Segoe UI',
-    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  /* 英文/数字用 Manrope（神似 Claude 的 Styrene），中文用霞鹜文楷屏幕阅读版 */
+  --font-body: 'Manrope Variable', 'LXGW WenKai Screen', system-ui,
+    -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
   color-scheme: light;
 }
 
@@ -93,7 +95,7 @@ body {
   margin: 0;
   padding: 0 1.25rem;
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.85;
   color: var(--fg);
   background: var(--bg);
@@ -802,7 +804,7 @@ section + section {
    ============================================================ */
 
 @media (max-width: 34rem) {
-  body { font-size: 15px; }
+  body { font-size: 16px; }
   main { padding-top: 2rem; }
   .header-inner { flex-wrap: wrap; row-gap: 0.6rem; }
   .about dl { grid-template-columns: 1fr; gap: 0.15rem; }
