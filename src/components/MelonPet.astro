@@ -1,0 +1,242 @@
+---
+// 西瓜小宠物：蹲在右下角的像素小伙伴
+// 点它互动，点气泡里的 × 本次会话不再出现
+const phrases = [
+  '期末加油！',
+  '机体免疫与防御，复习了吗？',
+  '喝口水，歇一下。',
+  'MCU 还是 DCU？',
+  '去写篇新文章吧。',
+  '别熬夜，西瓜会担心的。',
+  '今天也在努力长大。',
+  '西瓜头最棒！',
+];
+---
+
+<div class="melon-pet" data-melon-pet data-phrases={JSON.stringify(phrases)}>
+  <div class="bubble" data-bubble>
+    <button class="dismiss" data-dismiss aria-label="隐藏小西瓜，本次不再出现">×</button>
+    <span data-text>{phrases[0]}</span>
+  </div>
+
+  <button class="pet-body" data-pet aria-label="小西瓜宠物，点一下互动">
+    <svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      <g transform="scale(2)">
+        <!-- 红瓤 -->
+        <g fill="#e8544a">
+          <rect x="2" y="3" width="12" height="1" />
+          <rect x="1" y="4" width="14" height="6" />
+          <rect x="2" y="10" width="12" height="1" />
+        </g>
+        <!-- 白瓤 -->
+        <rect x="2" y="11" width="12" height="1" fill="#f6f2e8" />
+        <!-- 绿皮 -->
+        <g fill="#3d8b4f">
+          <rect x="3" y="12" width="10" height="1" />
+          <rect x="4" y="13" width="8" height="1" />
+          <rect x="6" y="14" width="4" height="1" />
+        </g>
+        <!-- 眼睛（会眨眼） -->
+        <g class="eyes" fill="#2f2a28">
+          <rect x="4" y="5" width="2" height="2" />
+          <rect x="10" y="5" width="2" height="2" />
+        </g>
+        <g class="eyes-glint" fill="#fdfdfc">
+          <rect x="4" y="5" width="1" height="1" />
+          <rect x="10" y="5" width="1" height="1" />
+        </g>
+        <!-- 微笑 -->
+        <g fill="#2f2a28">
+          <rect x="6" y="8" width="1" height="1" />
+          <rect x="7" y="9" width="2" height="1" />
+          <rect x="9" y="8" width="1" height="1" />
+        </g>
+      </g>
+    </svg>
+  </button>
+</div>
+
+<style>
+  .melon-pet {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 40;
+    width: 64px;
+  }
+  .melon-pet[data-hidden] {
+    display: none;
+  }
+
+  .pet-body {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    animation: bob 2.6s ease-in-out infinite;
+    filter: drop-shadow(0 6px 10px rgba(38, 37, 31, 0.25));
+  }
+  .pet-body svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .pet-body:hover {
+    animation-play-state: paused;
+  }
+
+  .pet-body.boing {
+    animation: boing 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 眨眼：每 5 秒快速闭一下 */
+  .eyes,
+  .eyes-glint {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 5s infinite;
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes blink {
+    0%, 91%, 97%, 100% { transform: scaleY(1); }
+    94% { transform: scaleY(0.08); }
+  }
+
+  @keyframes boing {
+    0% { transform: scale(1, 1); }
+    30% { transform: scale(1.2, 0.8); }
+    55% { transform: scale(0.9, 1.15) translateY(-8px); }
+    100% { transform: scale(1, 1); }
+  }
+
+  /* 气泡 */
+  .bubble {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    right: 0;
+    width: max-content;
+    max-width: 190px;
+    padding: 0.5rem 1.6rem 0.5rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--fg);
+    background: var(--card);
+    backdrop-filter: blur(22px) saturate(1.6);
+    -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    right: 26px;
+    width: 10px;
+    height: 10px;
+    background: var(--card);
+    border-right: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    transform: rotate(45deg);
+  }
+  .bubble.show {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .dismiss {
+    position: absolute;
+    top: 2px;
+    right: 6px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 2px 4px;
+    line-height: 1;
+  }
+  .dismiss:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 34rem) {
+    .melon-pet {
+      width: 46px;
+      right: 1rem;
+      bottom: 1rem;
+    }
+    .bubble {
+      font-size: 0.8rem;
+      max-width: 160px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pet-body,
+    .eyes,
+    .eyes-glint {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-melon-pet]');
+  if (root) {
+    const STORAGE_KEY = 'melon-pet-hidden';
+    if (sessionStorage.getItem(STORAGE_KEY)) {
+      root.setAttribute('data-hidden', '');
+    } else {
+      const pet = root.querySelector<HTMLElement>('[data-pet]')!;
+      const bubble = root.querySelector<HTMLElement>('[data-bubble]')!;
+      const text = root.querySelector<HTMLElement>('[data-text]')!;
+      const dismiss = root.querySelector<HTMLElement>('[data-dismiss]')!;
+      const phrases: string[] = JSON.parse(root.dataset.phrases || '[]');
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let hideTimer: number | undefined;
+      let lastIndex = -1;
+
+      pet.addEventListener('click', () => {
+        // 随机换一句，避免连续重复
+        let index = Math.floor(Math.random() * phrases.length);
+        if (phrases.length > 1 && index === lastIndex) {
+          index = (index + 1) % phrases.length;
+        }
+        lastIndex = index;
+        text.textContent = phrases[index];
+
+        bubble.classList.add('show');
+        window.clearTimeout(hideTimer);
+        hideTimer = window.setTimeout(() => bubble.classList.remove('show'), 3200);
+
+        if (!reduceMotion) {
+          pet.classList.remove('boing');
+          // 强制重排，让动画能重复触发
+          void pet.offsetWidth;
+          pet.classList.add('boing');
+        }
+      });
+
+      pet.addEventListener('animationend', () => pet.classList.remove('boing'));
+
+      dismiss.addEventListener('click', () => {
+        root.setAttribute('data-hidden', '');
+        sessionStorage.setItem(STORAGE_KEY, '1');
+      });
+    }
+  }
+</script>

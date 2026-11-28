@@ -2,6 +2,7 @@
 import '@fontsource-variable/manrope';
 import 'lxgw-wenkai-screen-webfont/lxgwwenkaiscreen.css';
 import '../styles/global.css';
+import MelonPet from '../components/MelonPet.astro';
 
 interface Props {
   title?: string;
@@ -101,6 +102,8 @@ const isActive = (href: string) =>
       <span>© {new Date().getFullYear()} {SITE_NAME}</span>
       <span>用 Astro 搭的 · <a href="/rss.xml">RSS 订阅</a></span>
     </footer>
+
+    <MelonPet />
 
     <script>
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
