@@ -74,9 +74,16 @@ const phrases = [
     padding: 0;
     border: 0;
     background: none;
-    cursor: pointer;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
     animation: bob 2.6s ease-in-out infinite;
     filter: drop-shadow(0 6px 10px rgba(38, 37, 31, 0.25));
+  }
+  .melon-pet.dragging .pet-body {
+    cursor: grabbing;
+    animation-play-state: paused;
   }
   .pet-body svg {
     display: block;
@@ -156,6 +163,17 @@ const phrases = [
     pointer-events: auto;
   }
 
+  /* 宠物被拖到页面顶部时，气泡翻到下方 */
+  .melon-pet.below .bubble {
+    bottom: auto;
+    top: calc(100% + 10px);
+  }
+  .melon-pet.below .bubble::after {
+    bottom: auto;
+    top: -5px;
+    transform: rotate(225deg);
+  }
+
   .dismiss {
     position: absolute;
     top: 2px;
@@ -207,10 +225,85 @@ const phrases = [
       const phrases: string[] = JSON.parse(root.dataset.phrases || '[]');
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+      // ---- 拖动：位置存 localStorage，跨页面、跨会话保持 ----
+      const POS_KEY = 'melon-pet-pos';
+      let justDragged = false;
+
+      const clamp = (v: number, min: number, max: number) =>
+        Math.min(max, Math.max(min, v));
+
+      const setPos = (left: number, top: number) => {
+        const w = root.offsetWidth;
+        const h = root.offsetHeight;
+        const l = clamp(left, 4, window.innerWidth - w - 4);
+        const t = clamp(top, 4, window.innerHeight - h - 4);
+        root.style.left = `${l}px`;
+        root.style.top = `${t}px`;
+        root.style.right = 'auto';
+        root.style.bottom = 'auto';
+        root.classList.toggle('below', t < 150);
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+        if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
+          setPos(
+            saved.x * (window.innerWidth - root.offsetWidth),
+            saved.y * (window.innerHeight - root.offsetHeight)
+          );
+        }
+      } catch {}
+
+      let dragStart: { x: number; y: number; left: number; top: number } | null = null;
+
+      pet.addEventListener('pointerdown', (e) => {
+        const rect = root.getBoundingClientRect();
+        dragStart = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top };
+        justDragged = false;
+        pet.setPointerCapture(e.pointerId);
+      });
+
+      pet.addEventListener('pointermove', (e) => {
+        if (!dragStart) return;
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        // 移动超过 6px 才算拖动，否则还是"点一下"
+        if (!justDragged && Math.hypot(dx, dy) < 6) return;
+        justDragged = true;
+        root.classList.add('dragging');
+        setPos(dragStart.left + dx, dragStart.top + dy);
+      });
+
+      pet.addEventListener('pointerup', (e) => {
+        if (pet.hasPointerCapture(e.pointerId)) pet.releasePointerCapture(e.pointerId);
+        root.classList.remove('dragging');
+        if (dragStart && justDragged) {
+          const rect = root.getBoundingClientRect();
+          localStorage.setItem(
+            POS_KEY,
+            JSON.stringify({
+              x: rect.left / (window.innerWidth - rect.width),
+              y: rect.top / (window.innerHeight - rect.height),
+            })
+          );
+        }
+        dragStart = null;
+      });
+
+      pet.addEventListener('pointercancel', () => {
+        dragStart = null;
+        root.classList.remove('dragging');
+      });
+
       let hideTimer: number | undefined;
       let lastIndex = -1;
 
       pet.addEventListener('click', () => {
+        // 刚拖完不算点击，不说话
+        if (justDragged) {
+          justDragged = false;
+          return;
+        }
         // 随机换一句，避免连续重复
         let index = Math.floor(Math.random() * phrases.length);
         if (phrases.length > 1 && index === lastIndex) {
