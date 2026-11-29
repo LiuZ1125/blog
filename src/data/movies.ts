@@ -55,6 +55,7 @@ export const movies: Movie[] = [
   { title: '美国队长4', en: 'Captain America: Brave New World', year: 2025, universe: 'MCU', kind: 'movie', imdb: 5.6 },
   { title: '雷霆特攻队', en: 'Thunderbolts*', year: 2025, universe: 'MCU', kind: 'movie', imdb: 7.1 },
   { title: '神奇四侠：初露锋芒', en: 'The Fantastic Four: First Steps', year: 2025, universe: 'MCU', kind: 'movie', imdb: 6.8 },
+  { title: '蜘蛛侠：崭新之日', en: 'Spider-Man: Brand New Day', year: 2026, universe: 'MCU', kind: 'movie', imdb: 7.9 },
 
   // ---------- MCU · 剧集 ----------
   { title: '旺达幻视', en: 'WandaVision', year: 2021, universe: 'MCU', kind: 'series', imdb: 7.9 },
