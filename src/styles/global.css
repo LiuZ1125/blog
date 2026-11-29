@@ -913,6 +913,132 @@ html:active-view-transition-type(theme)::view-transition-new(root) {
   .about dd { margin-bottom: 0.7rem; }
 }
 
+/* ============================================================
+   观影记录页
+   ============================================================ */
+
+.sort-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+
+.sort-toggle button {
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.sort-toggle button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.sort-toggle button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff8f3;
+}
+
+.movie-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.movie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1.1rem;
+  border-radius: 12px;
+  background: var(--card);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid var(--glass-border);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.movie:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--glass-border));
+  transform: translateX(3px);
+}
+
+.movie-title {
+  font-size: 0.98rem;
+}
+.movie-en {
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-left: 0.45rem;
+}
+.movie-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.movie-side {
+  flex-shrink: 0;
+  text-align: right;
+}
+.movie-year {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.movie-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+.movie-rating .bar {
+  width: 84px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.movie-rating .bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+.movie-rating .score {
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  min-width: 2em;
+  text-align: right;
+}
+
+@media (max-width: 34rem) {
+  .movie {
+    align-items: flex-start;
+    padding: 0.75rem 0.95rem;
+  }
+  .movie-en {
+    display: block;
+    margin-left: 0;
+  }
+  .movie-rating .bar {
+    width: 52px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *,
@@ -925,3 +1051,4 @@ html:active-view-transition-type(theme)::view-transition-new(root) {
   .js [data-reveal] { opacity: 1; transform: none; }
   .aurora { display: none; }
 }
+

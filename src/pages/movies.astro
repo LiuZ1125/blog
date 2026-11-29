@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import { movies } from '../data/movies';
+
+const groups = [
+  { key: 'MCU', label: 'MCU · 漫威电影宇宙' },
+  { key: 'DC', label: 'DC 电影' },
+] as const;
+
+const avg = (key: string) => {
+  const list = movies.filter((m) => m.universe === key);
+  if (list.length === 0) return '—';
+  return (list.reduce((sum, m) => sum + m.imdb, 0) / list.length).toFixed(1);
+};
+---
+
+<Base title="观影" description="西瓜头的观影记录：MCU 与 DC">
+  <h1 class="page-title">观影记录</h1>
+  <p class="page-sub">
+    评分来自 IMDb（2026 年 11 月查询），只代表网友口味，不代表我。
+    我的短评会慢慢补上 —— 想写的话，编辑 <code>src/data/movies.ts</code> 里对应那部，加一行 <code>note</code>。
+  </p>
+
+  <div class="sort-toggle" data-sort-toggle>
+    <span>排序</span>
+    <button type="button" data-sort="year" aria-pressed="true">按年份</button>
+    <button type="button" data-sort="imdb" aria-pressed="false">按评分</button>
+  </div>
+
+  {groups.map((group) => {
+    const list = movies.filter((m) => m.universe === group.key);
+    return (
+      <section data-reveal>
+        <h2 class="section-title">
+          <span>{group.label}</span>
+          <span>{list.length} 部 · 平均 {avg(group.key)}</span>
+        </h2>
+
+        <ul class="movie-list" data-movie-list>
+          {list.map((movie) => (
+            <li class="movie" data-year={movie.year} data-imdb={movie.imdb}>
+              <div class="movie-main">
+                <span class="movie-title">{movie.title}</span>
+                <span class="movie-en">{movie.en}</span>
+                {movie.note && <p class="movie-note">{movie.note}</p>}
+              </div>
+              <div class="movie-side">
+                <span class="movie-year">{movie.year}</span>
+                <div class="movie-rating">
+                  <span class="bar" aria-hidden="true">
+                    <i style={`width:${movie.imdb * 10}%`}></i>
+                  </span>
+                  <span class="score">{movie.imdb.toFixed(1)}</span>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  })}
+
+  <script>
+    // 按年份 / 按评分排序，只重排 DOM，不刷新页面
+    const toggle = document.querySelector('[data-sort-toggle]');
+    toggle?.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-sort]');
+      if (!button) return;
+
+      toggle.querySelectorAll('button').forEach((b) =>
+        b.setAttribute('aria-pressed', b === button ? 'true' : 'false')
+      );
+
+      const key = button.dataset.sort!;
+      document.querySelectorAll<HTMLElement>('[data-movie-list]').forEach((list) => {
+        const items = [...list.querySelectorAll<HTMLElement>('.movie')];
+        items.sort((a, b) => {
+          if (key === 'imdb') return Number(b.dataset.imdb) - Number(a.dataset.imdb);
+          return Number(a.dataset.year) - Number(b.dataset.year);
+        });
+        items.forEach((item) => list.appendChild(item));
+      });
+    });
+  </script>
+</Base>
