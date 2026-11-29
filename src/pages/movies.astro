@@ -3,22 +3,14 @@ import Base from '../layouts/Base.astro';
 import { movies } from '../data/movies';
 
 const groups = [
-  {
-    label: 'MCU · 电影',
-    list: movies.filter((m) => m.universe === 'MCU' && m.kind === 'movie'),
-    mixed: false,
-  },
-  {
-    label: 'MCU · 剧集',
-    list: movies.filter((m) => m.universe === 'MCU' && m.kind === 'series'),
-    mixed: false,
-  },
-  {
-    label: 'DCU · 新宇宙（电影 + 剧集）',
-    list: movies.filter((m) => m.universe === 'DC'),
-    mixed: true,
-  },
-];
+  { universe: 'MCU', kind: 'movie', label: 'MCU · 电影' },
+  { universe: 'MCU', kind: 'series', label: 'MCU · 剧集' },
+  { universe: 'DC', kind: 'movie', label: 'DCU · 电影' },
+  { universe: 'DC', kind: 'series', label: 'DCU · 剧集' },
+] as const;
+
+const listOf = (universe: string, kind: string) =>
+  movies.filter((m) => m.universe === universe && m.kind === kind);
 
 const avg = (list: typeof movies) =>
   list.length === 0
@@ -30,51 +22,113 @@ const avg = (list: typeof movies) =>
   <h1 class="page-title">观影记录</h1>
   <p class="page-sub">
     评分来自 IMDb（2026 年 11 月查询），只代表网友口味，不代表我。
-    DC 部分只收<strong>新 DCU</strong>（2024 年《生物突击队》起），老 DCEU 不在此列。
-    我的短评会慢慢补上 —— 想写的话，编辑 <code>src/data/movies.ts</code> 里对应那部，加一行 <code>note</code>。
+    DC 部分只收<strong>新 DCU</strong>，老 DCEU 不在此列。
+    想写短评，编辑 <code>src/data/movies.ts</code> 里对应那部，加一行 <code>note</code>。
   </p>
 
-  <div class="sort-toggle" data-sort-toggle>
-    <span>排序</span>
-    <button type="button" data-sort="year" aria-pressed="true">按年份</button>
-    <button type="button" data-sort="imdb" aria-pressed="false">按评分</button>
+  <!-- 宇宙切换 -->
+  <div class="tabs universe-tabs" data-universe-tabs>
+    <button type="button" data-universe="MCU" aria-pressed="true">MCU</button>
+    <button type="button" data-universe="DC" aria-pressed="false">DCU</button>
   </div>
 
-  {groups.map((group) => group.list.length > 0 && (
-    <section data-reveal>
-      <h2 class="section-title">
-        <span>{group.label}</span>
-        <span>{group.list.length} 部 · 平均 {avg(group.list)}</span>
-      </h2>
+  <!-- 电影 / 剧集切换 + 排序 -->
+  <div class="sub-bar">
+    <div class="tabs kind-tabs" data-kind-tabs>
+      <button type="button" data-kind="movie" aria-pressed="true">电影</button>
+      <button type="button" data-kind="series" aria-pressed="false">剧集</button>
+    </div>
+    <div class="sort-toggle" data-sort-toggle>
+      <button type="button" data-sort="year" aria-pressed="true">按年份</button>
+      <button type="button" data-sort="imdb" aria-pressed="false">按评分</button>
+    </div>
+  </div>
 
-      <ul class="movie-list" data-movie-list>
-        {group.list.map((movie) => (
-          <li class="movie" data-year={movie.year} data-imdb={movie.imdb}>
-            <div class="movie-main">
-              <span class="movie-title">{movie.title}</span>
-              {group.mixed && (
-                <span class="kind-tag">{movie.kind === 'series' ? '剧集' : '电影'}</span>
-              )}
-              <span class="movie-en">{movie.en}</span>
-              {movie.note && <p class="movie-note">{movie.note}</p>}
-            </div>
-            <div class="movie-side">
-              <span class="movie-year">{movie.year}</span>
-              <div class="movie-rating">
-                <span class="bar" aria-hidden="true">
-                  <i style={`width:${movie.imdb * 10}%`}></i>
-                </span>
-                <span class="score">{movie.imdb.toFixed(1)}</span>
+  {groups.map((group) => {
+    const list = listOf(group.universe, group.kind);
+    return (
+      <section
+        data-section
+        data-universe={group.universe}
+        data-kind={group.kind}
+      >
+        <h2 class="section-title">
+          <span>{group.label}</span>
+          <span>{list.length} 部 · 平均 {avg(list)}</span>
+        </h2>
+
+        <ul class="movie-list" data-movie-list>
+          {list.map((movie) => (
+            <li class="movie" data-year={movie.year} data-imdb={movie.imdb}>
+              <div class="movie-main">
+                <span class="movie-title">{movie.title}</span>
+                <span class="movie-en">{movie.en}</span>
+                {movie.note && <p class="movie-note">{movie.note}</p>}
               </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
+              <div class="movie-side">
+                <span class="movie-year">{movie.year}</span>
+                <div class="movie-rating">
+                  <span class="bar" aria-hidden="true">
+                    <i style={`width:${movie.imdb * 10}%`}></i>
+                  </span>
+                  <span class="score">{movie.imdb.toFixed(1)}</span>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  })}
 
   <script>
-    // 按年份 / 按评分排序，只重排 DOM，不刷新页面
+    const state = { universe: 'MCU', kind: 'movie' };
+
+    // 支持 #dcu-series 这样的锚点，刷新/分享保持当前组合
+    const hash = location.hash.replace('#', '').toLowerCase();
+    if (hash === 'dcu-movie' || hash === 'dcu-series') {
+      state.universe = 'DC';
+      state.kind = hash === 'dcu-series' ? 'series' : 'movie';
+    } else if (hash === 'mcu-series') {
+      state.kind = 'series';
+    }
+
+    const sections = document.querySelectorAll<HTMLElement>('[data-section]');
+    const universeButtons = document.querySelectorAll<HTMLButtonElement>('[data-universe-tabs] button');
+    const kindButtons = document.querySelectorAll<HTMLButtonElement>('[data-kind-tabs] button');
+
+    function render() {
+      sections.forEach((section) => {
+        const show =
+          section.dataset.universe === state.universe && section.dataset.kind === state.kind;
+        section.hidden = !show;
+      });
+      universeButtons.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.universe === state.universe ? 'true' : 'false')
+      );
+      kindButtons.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.kind === state.kind ? 'true' : 'false')
+      );
+      const slug = `${state.universe.toLowerCase()}-${state.kind}`;
+      history.replaceState(null, '', `#${slug}`);
+    }
+
+    universeButtons.forEach((b) =>
+      b.addEventListener('click', () => {
+        state.universe = b.dataset.universe!;
+        render();
+      })
+    );
+    kindButtons.forEach((b) =>
+      b.addEventListener('click', () => {
+        state.kind = b.dataset.kind!;
+        render();
+      })
+    );
+
+    render();
+
+    // 排序：只重排当前可见的清单
     const toggle = document.querySelector('[data-sort-toggle]');
     toggle?.addEventListener('click', (event) => {
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-sort]');
@@ -85,14 +139,16 @@ const avg = (list: typeof movies) =>
       );
 
       const key = button.dataset.sort!;
-      document.querySelectorAll<HTMLElement>('[data-movie-list]').forEach((list) => {
-        const items = [...list.querySelectorAll<HTMLElement>('.movie')];
-        items.sort((a, b) => {
-          if (key === 'imdb') return Number(b.dataset.imdb) - Number(a.dataset.imdb);
-          return Number(a.dataset.year) - Number(b.dataset.year);
+      document
+        .querySelectorAll<HTMLElement>('section:not([hidden]) [data-movie-list]')
+        .forEach((list) => {
+          const items = [...list.querySelectorAll<HTMLElement>('.movie')];
+          items.sort((a, b) => {
+            if (key === 'imdb') return Number(b.dataset.imdb) - Number(a.dataset.imdb);
+            return Number(a.dataset.year) - Number(b.dataset.year);
+          });
+          items.forEach((item) => list.appendChild(item));
         });
-        items.forEach((item) => list.appendChild(item));
-      });
     });
   </script>
 </Base>

@@ -923,7 +923,54 @@ html:active-view-transition-type(theme)::view-transition-new(root) {
   gap: 0.5rem;
   font-size: 0.85rem;
   color: var(--muted);
-  margin-bottom: 2rem;
+}
+
+/* 观影页的宇宙 / 类型切换 */
+.tabs {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.universe-tabs {
+  margin-bottom: 0.9rem;
+}
+
+.universe-tabs button {
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  padding: 0.4rem 1.4rem;
+}
+
+.sub-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.75rem;
+}
+
+.tabs button {
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 0.3rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease,
+    transform 0.2s ease;
+}
+.tabs button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.tabs button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff8f3;
 }
 
 .sort-toggle button {
