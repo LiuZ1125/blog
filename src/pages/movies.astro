@@ -3,21 +3,34 @@ import Base from '../layouts/Base.astro';
 import { movies } from '../data/movies';
 
 const groups = [
-  { key: 'MCU', label: 'MCU · 漫威电影宇宙' },
-  { key: 'DC', label: 'DC 电影' },
-] as const;
+  {
+    label: 'MCU · 电影',
+    list: movies.filter((m) => m.universe === 'MCU' && m.kind === 'movie'),
+    mixed: false,
+  },
+  {
+    label: 'MCU · 剧集',
+    list: movies.filter((m) => m.universe === 'MCU' && m.kind === 'series'),
+    mixed: false,
+  },
+  {
+    label: 'DCU · 新宇宙（电影 + 剧集）',
+    list: movies.filter((m) => m.universe === 'DC'),
+    mixed: true,
+  },
+];
 
-const avg = (key: string) => {
-  const list = movies.filter((m) => m.universe === key);
-  if (list.length === 0) return '—';
-  return (list.reduce((sum, m) => sum + m.imdb, 0) / list.length).toFixed(1);
-};
+const avg = (list: typeof movies) =>
+  list.length === 0
+    ? '—'
+    : (list.reduce((sum, m) => sum + m.imdb, 0) / list.length).toFixed(1);
 ---
 
-<Base title="观影" description="西瓜头的观影记录：MCU 与 DC">
+<Base title="观影" description="西瓜头的观影记录：MCU 与 DCU">
   <h1 class="page-title">观影记录</h1>
   <p class="page-sub">
     评分来自 IMDb（2026 年 11 月查询），只代表网友口味，不代表我。
+    DC 部分只收<strong>新 DCU</strong>（2024 年《生物突击队》起），老 DCEU 不在此列。
     我的短评会慢慢补上 —— 想写的话，编辑 <code>src/data/movies.ts</code> 里对应那部，加一行 <code>note</code>。
   </p>
 
@@ -27,38 +40,38 @@ const avg = (key: string) => {
     <button type="button" data-sort="imdb" aria-pressed="false">按评分</button>
   </div>
 
-  {groups.map((group) => {
-    const list = movies.filter((m) => m.universe === group.key);
-    return (
-      <section data-reveal>
-        <h2 class="section-title">
-          <span>{group.label}</span>
-          <span>{list.length} 部 · 平均 {avg(group.key)}</span>
-        </h2>
+  {groups.map((group) => group.list.length > 0 && (
+    <section data-reveal>
+      <h2 class="section-title">
+        <span>{group.label}</span>
+        <span>{group.list.length} 部 · 平均 {avg(group.list)}</span>
+      </h2>
 
-        <ul class="movie-list" data-movie-list>
-          {list.map((movie) => (
-            <li class="movie" data-year={movie.year} data-imdb={movie.imdb}>
-              <div class="movie-main">
-                <span class="movie-title">{movie.title}</span>
-                <span class="movie-en">{movie.en}</span>
-                {movie.note && <p class="movie-note">{movie.note}</p>}
+      <ul class="movie-list" data-movie-list>
+        {group.list.map((movie) => (
+          <li class="movie" data-year={movie.year} data-imdb={movie.imdb}>
+            <div class="movie-main">
+              <span class="movie-title">{movie.title}</span>
+              {group.mixed && (
+                <span class="kind-tag">{movie.kind === 'series' ? '剧集' : '电影'}</span>
+              )}
+              <span class="movie-en">{movie.en}</span>
+              {movie.note && <p class="movie-note">{movie.note}</p>}
+            </div>
+            <div class="movie-side">
+              <span class="movie-year">{movie.year}</span>
+              <div class="movie-rating">
+                <span class="bar" aria-hidden="true">
+                  <i style={`width:${movie.imdb * 10}%`}></i>
+                </span>
+                <span class="score">{movie.imdb.toFixed(1)}</span>
               </div>
-              <div class="movie-side">
-                <span class="movie-year">{movie.year}</span>
-                <div class="movie-rating">
-                  <span class="bar" aria-hidden="true">
-                    <i style={`width:${movie.imdb * 10}%`}></i>
-                  </span>
-                  <span class="score">{movie.imdb.toFixed(1)}</span>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-    );
-  })}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
 
   <script>
     // 按年份 / 按评分排序，只重排 DOM，不刷新页面

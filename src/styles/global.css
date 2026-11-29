@@ -987,6 +987,17 @@ html:active-view-transition-type(theme)::view-transition-new(root) {
   color: var(--muted);
 }
 
+.kind-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: 5px;
+  padding: 0 0.35rem;
+  margin-left: 0.4rem;
+  vertical-align: 0.08em;
+}
+
 .movie-side {
   flex-shrink: 0;
   text-align: right;
